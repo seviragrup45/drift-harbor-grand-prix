@@ -31,7 +31,7 @@ export function createState() {
     phase: 'countdown', countdown: 3.4,
     time: 0, raceTime: 0, frame: 0,
     aiPace: 0.955, banner: null, feed: null,
-    camera: { x: 480, y: 1310, zoom: 0.92 },
+    camera: { x: 480, y: 1310, zoom: 0.92 }, prevPlayerPosition: 8, overtakeFeedAt: 0,
     itemSlotRect: null, finishedCount: 0,
   };
 }
@@ -54,6 +54,15 @@ function updatePositions() {
     return b.progress - a.progress;
   });
   ranked.forEach((kart, i) => { kart.position = i + 1; });
+  // Overtake feedback: every place gained announces itself, throttled
+  // so a three-kart shuffle does not spam the feed.
+  const now = state.player.position;
+  if (state.phase === 'race' && state.raceTime > 3 && now < state.prevPlayerPosition
+      && state.time - state.overtakeFeedAt > 2.5) {
+    state.overtakeFeedAt = state.time;
+    feed('P' + now + ' — place gained!', '#22c58b');
+  }
+  state.prevPlayerPosition = now;
 }
 
 function updateLaps(kart) {
